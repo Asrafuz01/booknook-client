@@ -23,7 +23,8 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     if (!session) {
       // Preserve query params so login returns the user to their exact intent.
       const search = typeof window === "undefined" ? "" : window.location.search;
-      router.replace(`/login?callbackUrl=${encodeURIComponent(`${pathname}${search}`)}`);
+      const hash = typeof window === "undefined" ? "" : window.location.hash;
+      router.replace(`/login?callbackUrl=${encodeURIComponent(`${pathname}${search}${hash}`)}`);
     }
   }, [isPending, session, router, pathname]);
 
