@@ -1,7 +1,18 @@
 import { createAuthClient } from "better-auth/react";
 
-// Prefer an explicitly configured public auth URL; otherwise use the same-origin
-// relative API route. Never hardcode localhost in production bundles.
-export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? "/api/auth",
-});
+function toAuthBaseURL(value: string): string {
+  const trimmed = value.replace(/\/$/, "");
+  return trimmed.endsWith("/api/auth") ? trimmed : `${trimmed}/api/auth`;
+}
+
+// BetterAuth requires an ABSOLUTE baseURL during SSR/prerender. Prefer an
+// explicit public URL, then the browser origin, then the server-side env.
+// If none is available, fall back to BetterAuth's own default resolution.
+const origin =
+  process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
+  (typeof window === "undefined" ? process.env.BETTER_AUTH_URL : window.location.origin) ||
+  "";
+
+export const authClient = createAuthClient(
+  origin ? { baseURL: toAuthBaseURL(origin) } : {}
+);
