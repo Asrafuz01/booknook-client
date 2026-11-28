@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Search, CalendarCheck, RotateCcw, Heart, Users, BookOpen, Clock3 } from "lucide-react";
 import HomeSlider from "@/components/home-slider";
+import MotionReveal from "@/components/motion-reveal";
 import { API_URL } from "@/lib/api";
 import type { Book } from "@/types/book";
 import { buttonVariants } from "@/components/ui/button";
@@ -93,6 +94,7 @@ export default function Home() {
         <HomeSlider />
       </Suspense>
 
+      <MotionReveal>
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -125,6 +127,7 @@ export default function Home() {
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {books.map((book) => (
+              <MotionReveal className="h-full">
               <Card key={book._id} className="flex h-full flex-col overflow-hidden">
                 <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
                   {book.image ? (
@@ -156,6 +159,7 @@ export default function Home() {
                   </Link>
                 </CardFooter>
               </Card>
+              </MotionReveal>
             ))}
           </div>
         )}
@@ -166,7 +170,9 @@ export default function Home() {
           </Link>
         </div>
       </section>
+      </MotionReveal>
 
+      <MotionReveal>
       <section className="border-t bg-muted/40 py-14">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="text-2xl font-semibold tracking-tight">How Borrowing Works</h2>
@@ -193,7 +199,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </MotionReveal>
 
+      <MotionReveal>
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
         <h2 className="text-2xl font-semibold tracking-tight">Why Readers Love BookNook</h2>
         <p className="mt-1 text-muted-foreground">
@@ -218,6 +226,7 @@ export default function Home() {
           </Link>
         </div>
       </section>
+      </MotionReveal>
     </div>
   );
 }

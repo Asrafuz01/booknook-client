@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTheme } from "next-themes";
 import {
   BookOpen,
   BookMarked,
   Home,
   LogOut,
   Menu,
+  Moon,
   Plus,
   RotateCcw,
+  Sun,
   User,
   X,
 } from "lucide-react";
@@ -22,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -44,6 +48,10 @@ export default function Navbar() {
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [themeMounted, setThemeMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+
+  useEffect(() => setThemeMounted(true), []);
 
   const closeMobile = () => setMobileOpen(false);
   const isActive = (href: string) =>
@@ -79,9 +87,11 @@ export default function Navbar() {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
-        <DropdownMenuLabel className="font-medium text-foreground">
-          {session.user.name}
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="font-medium text-foreground">
+            {session.user.name}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <p className="truncate px-1.5 pb-1 text-xs text-muted-foreground">
           {session.user.email}
         </p>
@@ -202,6 +212,24 @@ export default function Navbar() {
         {desktopLinks}
 
         <div className="hidden items-center gap-2 md:flex">{authActions}</div>
+
+        <button
+          type="button"
+          disabled={!themeMounted}
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+          aria-label={
+            themeMounted && resolvedTheme === "dark"
+              ? "Switch to light theme"
+              : "Switch to dark theme"
+          }
+          className="flex size-9 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+        >
+          {themeMounted && resolvedTheme === "dark" ? (
+            <Sun className="h-5 w-5" />
+          ) : (
+            <Moon className="h-5 w-5" />
+          )}
+        </button>
 
         <button
           type="button"

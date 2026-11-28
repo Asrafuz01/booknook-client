@@ -3,7 +3,7 @@
 A small online library — **add a book, borrow a book, return a book**.
 
 - **Repos:** `booknook-client` (this repo, Next.js UI + auth) and sibling `../booknook-server` (Express + MongoDB API)
-- **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui + Swiper + BetterAuth + MongoDB + jose + sonner
+- **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui + Swiper + framer-motion + next-themes + BetterAuth + MongoDB + jose + sonner
 
 ## Live site
 
@@ -20,6 +20,8 @@ A small online library — **add a book, borrow a book, return a book**.
 - Manage your own books with pre-filled edit dialogs and a custom (non-`window.confirm`) delete confirmation.
 - Track active borrows in a table and return books with per-row loading feedback.
 - Swiper home banner, dynamic six-book New Arrivals shelf, and reader-focused landing sections.
+- Dark / light / system theme toggle in the navbar via `next-themes`, with hydration-safe mounting.
+- Subtle fade-up reveals on the home sections and New Arrivals cards via `framer-motion`, respecting Next.js 16 prerender boundaries.
 
 ## Audit findings & fixes (polish pass)
 
@@ -170,7 +172,7 @@ Browser ── authClient (better-auth/react) ──▶ /api/auth/[...all] (Bett
 
 ## GitHub & deployment notes
 
-- **Commit history:** `booknook-client` has 22 logical local commits on `main` (setup, auth, shell, each feature page, audit fixes, README); `booknook-server` has 8 (setup, DB/JWT, books, borrows, index/audit, seed, docs). Seed verification: `node seed.js` run twice reported 10 documents / 10 unique title+author keys both times.
+- **Commit history:** `booknook-client` has 23 logical local commits on `main` (setup, auth, shell, each feature page, audit fixes, README); `booknook-server` has 8 (setup, DB/JWT, books, borrows, index/audit, seed, docs). Seed verification: `node seed.js` run twice reported 10 documents / 10 unique title+author keys both times.
 - Push the two repos to GitHub separately; `booknook-client` is the Next.js UI and `booknook-server` is the Express API.
 - **Vercel (client):** import the client repo and set `NEXT_PUBLIC_API_URL` to the Render API URL, plus `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the Vercel origin), `JWT_SECRET`, Google credentials, and `NEXT_PUBLIC_IMGBB_API_KEY`.
 - **Render (server):** deploy the server repo as a Web Service with `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET` (identical to Vercel's), and `CLIENT_URL` (the Vercel origin).
