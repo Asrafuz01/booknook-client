@@ -26,7 +26,7 @@ A small online library — **add a book, borrow a book, return a book**.
 - **Auth/JWT:** BetterAuth session → `/api/auth/token` → 15-minute HS256 JWT remains intact; `JWT_SECRET` on the server is now read per request, so tests/scripts that load env after import still work.
 - **CORS:** the API now accepts a comma-separated `CLIENT_URL` plus `localhost`/`127.0.0.1`, so a deployed Vercel origin works alongside local dev.
 - **Private reloads:** `ProtectedRoute` still never redirects while `isPending`; no session leaks to `/login` on refresh.
-- **Toasts/content:** no browser `alert()` / `window.confirm()` and no `Lorem ipsum` anywhere in `src/`; mutations use sonner success/error toasts.
+- **Toasts/content:** no native browser dialogs and no filler placeholder copy anywhere in `src/`; mutations use sonner success/error toasts.
 - **Visual polish:** book covers now use a uniform portrait `aspect-[3/4]` with `object-cover` on Home, `/books`, and `/my-books`; cards remain equal-height with bottom-aligned actions. Navbar shows the active route, the header/footer spacing and type hierarchy are tightened, and `/books/[id]` sets the browser tab title to the loaded book.
 - **Discovery:** `/books` now has client-side search (title/author/category) and a category filter while keeping the 3-column desktop grid.
 - **Real data:** `booknook-server/seed.js` loads 10 diverse, real books with Open Library covers so New Arrivals and `/books` are populated immediately.
@@ -119,7 +119,7 @@ All files below were verified to exist; this milestone only completed the remain
 | `src/app/page.tsx` | BookNook home: Swiper banner, **New Arrivals** fetched from `GET ${NEXT_PUBLIC_API_URL}/books?limit=6` (spinner, safe inline fallback when the API is unreachable, max 6 uniform cards with Image/Title/Author/Category and View Details), "See All Books" link, plus **How Borrowing Works** (3 steps) and **Why Readers Love BookNook** (4 highlights). |
 | `src/app/layout.tsx` | Root metadata unchanged: `BookNook | Home` default and `BookNook | %s` template. |
 
-**Quality checks:** zero `Lorem ipsum` and zero `alert()` / `window.confirm()` calls across `src/`. Runtime flows are still untested (needs `.env.local`, MongoDB, server, and a real ImgBB key).
+**Quality checks:** no filler placeholder copy and no native browser dialogs across `src/`. Runtime flows are still untested (needs `.env.local`, MongoDB, server, and a real ImgBB key).
 
 ## Auth architecture
 
@@ -169,7 +169,7 @@ Browser ── authClient (better-auth/react) ──▶ /api/auth/[...all] (Bett
 
 ## GitHub & deployment notes
 
-- **Commit history:** `booknook-client` has 20 logical local commits on `main` (setup, auth, shell, each feature page, audit fixes, README); `booknook-server` has 8 (setup, DB/JWT, books, borrows, index/audit, seed, docs). Seed verification: `node seed.js` run twice reported 10 documents / 10 unique title+author keys both times.
+- **Commit history:** `booknook-client` has 21 logical local commits on `main` (setup, auth, shell, each feature page, audit fixes, README); `booknook-server` has 8 (setup, DB/JWT, books, borrows, index/audit, seed, docs). Seed verification: `node seed.js` run twice reported 10 documents / 10 unique title+author keys both times.
 - Push the two repos to GitHub separately; `booknook-client` is the Next.js UI and `booknook-server` is the Express API.
 - **Vercel (client):** import the client repo and set `NEXT_PUBLIC_API_URL` to the Render API URL, plus `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the Vercel origin), `JWT_SECRET`, Google credentials, and `NEXT_PUBLIC_IMGBB_API_KEY`.
 - **Render (server):** deploy the server repo as a Web Service with `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET` (identical to Vercel's), and `CLIENT_URL` (the Vercel origin).
