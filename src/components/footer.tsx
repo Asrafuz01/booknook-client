@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Mail, MapPin, Phone } from "lucide-react";
 
@@ -49,6 +52,10 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  // Avoid calling new Date() during prerender; hydrate the real year on the client.
+  const [year, setYear] = useState(2026);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+
   return (
     <footer className="border-t bg-muted/30">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -131,7 +138,7 @@ export default function Footer() {
 
       <div className="border-t">
         <p className="mx-auto max-w-6xl px-4 py-4 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} BookNook. Built for readers, shared by readers.
+          © {year} BookNook. Built for readers, shared by readers.
         </p>
       </div>
     </footer>

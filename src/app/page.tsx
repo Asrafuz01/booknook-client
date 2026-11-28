@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Search, CalendarCheck, RotateCcw, Heart, Users, BookOpen, Clock3 } from "lucide-react";
@@ -89,7 +89,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <HomeSlider />
+      <Suspense fallback={<div className="h-72 w-full bg-muted md:h-96" aria-hidden="true" />}>
+        <HomeSlider />
+      </Suspense>
 
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">

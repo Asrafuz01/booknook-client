@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import ProtectedRoute from "@/components/protected-route";
 import { authClient } from "@/lib/auth-client";
 import { getInitials } from "@/lib/utils";
@@ -93,8 +94,10 @@ function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <ProtectedRoute>
-      <ProfileContent />
-    </ProtectedRoute>
+    <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+      <ProtectedRoute>
+        <ProfileContent />
+      </ProtectedRoute>
+    </Suspense>
   );
 }

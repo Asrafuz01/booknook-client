@@ -27,6 +27,7 @@ A small online library — **add a book, borrow a book, return a book**.
 - **CORS:** the API now accepts a comma-separated `CLIENT_URL` plus `localhost`/`127.0.0.1`, so a deployed Vercel origin works alongside local dev.
 - **Private reloads:** `ProtectedRoute` still never redirects while `isPending`; no session leaks to `/login` on refresh.
 - **Toasts/content:** no native browser dialogs and no filler placeholder copy anywhere in `src/`; mutations use sonner success/error toasts.
+- **Production build safety:** footer year is now client-only state; URL-hooking components (navbar, protected pages, register) and Swiper are wrapped in `<Suspense>` for Next.js 16 prerendering. `npm.cmd run build` passes all 13 routes.
 - **Visual polish:** book covers now use a uniform portrait `aspect-[3/4]` with `object-cover` on Home, `/books`, and `/my-books`; cards remain equal-height with bottom-aligned actions. Navbar shows the active route, the header/footer spacing and type hierarchy are tightened, and `/books/[id]` sets the browser tab title to the loaded book.
 - **Discovery:** `/books` now has client-side search (title/author/category) and a category filter while keeping the 3-column desktop grid.
 - **Real data:** `booknook-server/seed.js` loads 10 diverse, real books with Open Library covers so New Arrivals and `/books` are populated immediately.
@@ -148,7 +149,7 @@ Browser ── authClient (better-auth/react) ──▶ /api/auth/[...all] (Bett
 ## Handoff notes (for any future session / AI)
 
 - **Read first:** this README, `package.json`, `src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/lib/api.ts`, `src/types/book.ts`, `src/components/protected-route.tsx`, `src/app/layout.tsx`, then `../booknook-server/README.md`.
-- **Verified state:** full task-by-task audit complete; `npx.cmd tsc --noEmit` passes with 0 errors, all route/metadata files exist, and the server's JS files pass `node --check`. Unique borrow index + rollback close the concurrent double-borrow race; `seed.js` is idempotent by title+author. No runtime flows are exercised — do not claim add/borrow/return works end-to-end until tested with `.env.local`, MongoDB, the running server, seeded data, and an ImgBB key.
+- **Verified state:** full task-by-task audit complete; `npx.cmd tsc --noEmit` and `npm.cmd run build` pass, all route/metadata files exist, and the server's JS files pass `node --check`. Live integration suite: **35/35** API checks passed against MongoDB + Express (CRUD, ownership, JWT, atomic copies, duplicate/out-of-stock borrows, returns, unique index). Unique borrow index + rollback close the concurrent double-borrow race; `seed.js` is idempotent by title+author. Browser-only flows (Google OAuth, ImgBB upload, Vercel/Render hosting) still need a real account and browser.
 - **Conventions:** App Router under `src/app/`; shadcn components in `src/components/ui/`; Tailwind v4 theme in `globals.css` (no `tailwind.config`); `cn` from `src/lib/utils.ts`; use `npx.cmd` / `npm.cmd` (PowerShell blocks `npm.ps1`).
 - **Gotchas:**
   - `useSearchParams` must stay inside `<Suspense>` or the production build fails.
@@ -169,7 +170,7 @@ Browser ── authClient (better-auth/react) ──▶ /api/auth/[...all] (Bett
 
 ## GitHub & deployment notes
 
-- **Commit history:** `booknook-client` has 21 logical local commits on `main` (setup, auth, shell, each feature page, audit fixes, README); `booknook-server` has 8 (setup, DB/JWT, books, borrows, index/audit, seed, docs). Seed verification: `node seed.js` run twice reported 10 documents / 10 unique title+author keys both times.
+- **Commit history:** `booknook-client` has 22 logical local commits on `main` (setup, auth, shell, each feature page, audit fixes, README); `booknook-server` has 8 (setup, DB/JWT, books, borrows, index/audit, seed, docs). Seed verification: `node seed.js` run twice reported 10 documents / 10 unique title+author keys both times.
 - Push the two repos to GitHub separately; `booknook-client` is the Next.js UI and `booknook-server` is the Express API.
 - **Vercel (client):** import the client repo and set `NEXT_PUBLIC_API_URL` to the Render API URL, plus `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the Vercel origin), `JWT_SECRET`, Google credentials, and `NEXT_PUBLIC_IMGBB_API_KEY`.
 - **Render (server):** deploy the server repo as a Web Service with `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET` (identical to Vercel's), and `CLIENT_URL` (the Vercel origin).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -257,8 +257,10 @@ function AddBookForm() {
 
 export default function AddBookPage() {
   return (
-    <ProtectedRoute>
-      <AddBookForm />
-    </ProtectedRoute>
+    <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+      <ProtectedRoute>
+        <AddBookForm />
+      </ProtectedRoute>
+    </Suspense>
   );
 }

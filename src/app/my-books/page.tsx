@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
@@ -362,8 +362,10 @@ function MyBooks() {
 
 export default function MyBooksPage() {
   return (
-    <ProtectedRoute>
-      <MyBooks />
-    </ProtectedRoute>
+    <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+      <ProtectedRoute>
+        <MyBooks />
+      </ProtectedRoute>
+    </Suspense>
   );
 }

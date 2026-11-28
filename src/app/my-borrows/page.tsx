@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, LibraryBig } from "lucide-react";
@@ -199,8 +199,10 @@ function MyBorrows() {
 
 export default function MyBorrowsPage() {
   return (
-    <ProtectedRoute>
-      <MyBorrows />
-    </ProtectedRoute>
+    <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+      <ProtectedRoute>
+        <MyBorrows />
+      </ProtectedRoute>
+    </Suspense>
   );
 }
