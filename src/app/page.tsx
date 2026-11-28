@@ -1,69 +1,221 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { Loader2, Search, CalendarCheck, RotateCcw, Heart, Users, BookOpen, Clock3 } from "lucide-react";
+import HomeSlider from "@/components/home-slider";
+import { API_URL } from "@/lib/api";
+import type { Book } from "@/types/book";
+import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+const borrowSteps = [
+  {
+    icon: Search,
+    title: "Browse & Pick",
+    text: "Search the shelf, compare copies, and open any book for the full description.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Borrow for a Few Days",
+    text: "Choose a return date when you borrow — the available count drops immediately.",
+  },
+  {
+    icon: RotateCcw,
+    title: "Return & Share",
+    text: "Return it from My Borrows so the copy goes back on the shelf for someone else.",
+  },
+];
+
+const readerHighlights = [
+  {
+    icon: BookOpen,
+    title: "A shelf built by readers",
+    text: "Every title is added by someone in the community, not a faceless catalog.",
+  },
+  {
+    icon: Clock3,
+    title: "Clear availability",
+    text: "See exactly how many copies are free before you decide to borrow.",
+  },
+  {
+    icon: Users,
+    title: "Made for sharing",
+    text: "One simple return flow keeps books circulating instead of gathering dust.",
+  },
+  {
+    icon: Heart,
+    title: "Free to explore",
+    text: "Anyone can browse All Books — an account is only needed to add or borrow.",
+  },
+];
 
 export default function Home() {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadNewArrivals() {
+      try {
+        const response = await fetch(`${API_URL}/books?limit=6`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Could not load new arrivals.");
+        const data = (await response.json()) as Book[];
+        if (!controller.signal.aborted) setBooks(Array.isArray(data) ? data.slice(0, 6) : []);
+      } catch {
+        if (!controller.signal.aborted) {
+          setFailed(true);
+          toast.error("New arrivals are unavailable right now — you can still browse all books.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    loadNewArrivals();
+    return () => controller.abort();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex flex-1 flex-col">
+      <HomeSlider />
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight">New Arrivals</h1>
+            <p className="mt-1 text-muted-foreground">
+              The six most recent books added to the BookNook shelf.
+            </p>
+          </div>
+          <Link href="/books" className={buttonVariants({ variant: "outline" })}>
+            See All Books
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="flex min-h-48 items-center justify-center" role="status" aria-label="Loading">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : failed ? (
+          <Card>
+            <CardContent className="py-12 text-center text-muted-foreground">
+              New arrivals are unavailable right now. The library is still worth a look.
+            </CardContent>
+          </Card>
+        ) : books.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center text-muted-foreground">
+              No books have been added yet. Be the first to share one!
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {books.map((book) => (
+              <Card key={book._id} className="flex h-full flex-col overflow-hidden">
+                <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+                  {book.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={book.image}
+                      alt={`Cover of ${book.title}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                      No cover image
+                    </div>
+                  )}
+                </div>
+                <CardHeader className="gap-2">
+                  <CardTitle className="line-clamp-2 text-lg">{book.title}</CardTitle>
+                  <Badge variant="secondary" className="w-fit">{book.category}</Badge>
+                </CardHeader>
+                <CardContent className="flex-1">
+                  <p className="text-sm text-muted-foreground">by {book.author}</p>
+                </CardContent>
+                <CardFooter className="mt-auto">
+                  <Link
+                    href={`/books/${book._id}`}
+                    className={buttonVariants({ className: "w-full" })}
+                  >
+                    View Details
+                  </Link>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-8 flex justify-center">
+          <Link href="/books" className={buttonVariants()}>
+            See All Books
+          </Link>
+        </div>
+      </section>
+
+      <section className="border-t bg-muted/40 py-14">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="text-2xl font-semibold tracking-tight">How Borrowing Works</h2>
+          <p className="mt-1 text-muted-foreground">
+            Three small steps between you and your next read.
           </p>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {borrowSteps.map((step, index) => (
+              <Card key={step.title} className="h-full">
+                <CardHeader>
+                  <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <step.icon className="h-5 w-5" />
+                  </div>
+                  <CardTitle className="text-lg">
+                    <span className="mr-2 text-muted-foreground">0{index + 1}</span>
+                    {step.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="leading-6">{step.text}</CardDescription>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight">Why Readers Love BookNook</h2>
+        <p className="mt-1 text-muted-foreground">
+          A lightweight library that keeps good books moving between readers.
+        </p>
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {readerHighlights.map((item) => (
+            <Card key={item.title} className="h-full">
+              <CardHeader className="flex-row items-start gap-3 space-y-0">
+                <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                  <CardDescription className="mt-1 leading-6">{item.text}</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+          ))}
         </div>
-      </main>
+        <div className="mt-10 flex justify-center">
+          <Link href="/books" className={buttonVariants({ size: "lg" })}>
+            Start Exploring
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
