@@ -1,4 +1,11 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+// On Vercel, NEXT_PUBLIC_API_URL must point at the deployed API. If it is
+// missing, use the live server rather than localhost:5000 in the browser.
+const PRODUCTION_API_URL = "https://booknook-server-xi.vercel.app";
+const LOCAL_API_URL = "http://localhost:5000";
+
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.NODE_ENV === "development" ? LOCAL_API_URL : PRODUCTION_API_URL);
 
 /**
  * Fetch a short-lived JWT from /api/auth/token (BetterAuth session -> jose JWT)
