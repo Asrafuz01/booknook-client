@@ -8,9 +8,30 @@ if (!process.env.MONGODB_URI) {
 }
 const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME ?? "booknook";
 
-// Vercel always provides VERCEL_URL even when BETTER_AUTH_URL was not configured.
+const BETTER_AUTH_SECRET = process.env.BETTER_AUTH_SECRET;
+if (!BETTER_AUTH_SECRET) {
+  console.warn("[auth] BETTER_AUTH_SECRET is not set; auth requests will fail until configured.");
+}
+
+// Production must resolve to an absolute public URL, even if Vercel env is missing.
+const PRODUCTION_URL = "https://booknook-client-roan-nine.vercel.app";
 const VERCEL_URL = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL ?? VERCEL_URL;
+const BETTER_AUTH_URL =
+  process.env.BETTER_AUTH_URL ??
+  VERCEL_URL ??
+  (process.env.NODE_ENV === "production" ? PRODUCTION_URL : "http://localhost:3000");
+
+// Only register Google when both credentials exist; an empty OAuth config caused
+// POST /api/auth/sign-in/social to throw a 500 on Vercel.
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const googleConfig =
+  GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+    ? { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } }
+    : {};
+if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+  console.warn("[auth] Google OAuth credentials are missing; social sign-in is disabled.");
+}
 
 // Reuse one MongoClient per serverless instance instead of creating a new one
 // on every cold start/module evaluation.
@@ -29,7 +50,7 @@ const db = client.db(MONGODB_DB_NAME);
  */
 export const auth = betterAuth({
   appName: "BookNook",
-  secret: process.env.BETTER_AUTH_SECRET,
+  secret: BETTER_AUTH_SECRET,
   baseURL: BETTER_AUTH_URL,
   trustedOrigins: [
     BETTER_AUTH_URL,
@@ -44,10 +65,5 @@ export const auth = betterAuth({
     // matches the client-side register rule (min 6 chars)
     minPasswordLength: 6,
   },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    },
-  },
+  socialProviders: googleConfig,
 });
