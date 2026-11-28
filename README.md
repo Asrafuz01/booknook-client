@@ -7,7 +7,7 @@ A small online library — **add a book, borrow a book, return a book**.
 
 ## Live site
 
-- **Client (Vercel):** `https://booknook-client.vercel.app` — replace with your real Vercel domain after deployment.
+- **Client (Vercel):** `https://booknook-client-roan-nine.vercel.app`
 - **API (Render):** `https://booknook-server.onrender.com` — set `NEXT_PUBLIC_API_URL` to this URL in Vercel.
 - **Local development:** client `http://localhost:3000`, API `http://localhost:5000`.
 
