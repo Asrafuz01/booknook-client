@@ -18,7 +18,12 @@ const db = client.db(MONGODB_DB_NAME);
 export const auth = betterAuth({
   appName: "BookNook",
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  baseURL: process.env.BETTER_AUTH_URL,
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL,
+    "https://booknook-client-roan-nine.vercel.app",
+    "http://localhost:3000",
+  ].filter((origin): origin is string => Boolean(origin)),
   database: mongodbAdapter(db, { transaction: false }),
   emailAndPassword: {
     enabled: true,
