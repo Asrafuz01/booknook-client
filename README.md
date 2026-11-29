@@ -63,7 +63,7 @@ Files created/changed (verified to exist):
 
 | File | Purpose |
 |---|---|
-| `src/lib/auth.ts` | `betterAuth` + `mongodbAdapter` (`better-auth/adapters/mongodb`) on `MONGODB_URI`/`MONGODB_DB_NAME` (default `booknook`); `emailAndPassword: { enabled: true, autoSignIn: false, minPasswordLength: 6 }`; `socialProviders.google` via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; **no** email verification / forgot-password sending. Default user schema stores `name`, `email`, `image` (Photo-URL). |
+| `src/lib/auth.ts` | `betterAuth` + `mongodbAdapter` (`better-auth/adapters/mongodb`) on `MONGODB_URI`/`MONGODB_DB_NAME` (default `booknookdb`); `emailAndPassword: { enabled: true, autoSignIn: false, minPasswordLength: 6 }`; `socialProviders.google` via `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`; **no** email verification / forgot-password sending. Default user schema stores `name`, `email`, `image` (Photo-URL). |
 | `src/app/api/auth/[...all]/route.ts` | `GET` + `POST` via `toNextJsHandler(auth)` — all BetterAuth endpoints. |
 | `src/app/api/auth/token/route.ts` | JWT bridge: `auth.api.getSession({ headers: await headers() })` → 401 if unauthenticated, otherwise 15-minute HS256 JWT `{ id, email, name, image }` signed with `jose` + `JWT_SECRET` → `{ token }`. Payload matches `booknook-server` `middleware/verifyJwt.js` (`sub \|\| id`, `email`, `name`). |
 | `src/lib/auth-client.ts` | `createAuthClient` from `better-auth/react` → `authClient` (`signIn`, `signUp`, `signOut`, `useSession`). |
@@ -72,7 +72,7 @@ Files created/changed (verified to exist):
 | `src/app/login/page.tsx` | Title **Login**, Email, Password, "Forget Password" (info toast: reset disabled for demo), Login button, `/register` link, "Continue with Google" (Google only). Errors inline + sonner toast. Success → `callbackUrl` (open-redirect guarded: same-origin paths only) or `/`. `useSearchParams` wrapped in `<Suspense>` (required for prod build). |
 | `src/app/register/page.tsx` | Title **Register**, Name, Email, Photo-URL, Password, Register button, `/login` link, "Continue with Google". Password validated client-side (≥1 uppercase, ≥1 lowercase, ≥6 chars) with inline error + blocked submit. Success → toast + redirect `/login` (no auto-login: `autoSignIn: false`). |
 | `src/app/layout.tsx` | Added `<Toaster richColors position="top-right" />` from `sonner`. |
-| `.env.example` | `MONGODB_URI`, `MONGODB_DB_NAME=booknook`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL=http://localhost:3000`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `JWT_SECRET`, `NEXT_PUBLIC_API_URL=http://localhost:5000`, `NEXT_PUBLIC_IMGBB_API_KEY`. |
+| `.env.example` | `MONGODB_URI`, `MONGODB_DB_NAME=booknookdb`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL=http://localhost:3000`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `JWT_SECRET`, `NEXT_PUBLIC_API_URL=http://localhost:5000`, `NEXT_PUBLIC_IMGBB_API_KEY`. |
 
 **State at end of Milestone 2 (superseded by 3A below):** no BookNook feature UI, `ProtectedRoute` not yet used, no sign-out button, no calls to `booknook-server` yet, no runtime testing of auth flows.
 

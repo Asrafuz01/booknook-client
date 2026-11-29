@@ -2,11 +2,11 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
 
-const MONGODB_URI = process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017";
+const MONGODB_URI = process.env.MONGODB_URI ?? "mongodb://booknookdb:booknook12345@ac-4k3atat-shard-00-00.rvqbejn.mongodb.net:27017,ac-4k3atat-shard-00-01.rvqbejn.mongodb.net:27017,ac-4k3atat-shard-00-02.rvqbejn.mongodb.net:27017/booknookdb?ssl=true&replicaSet=atlas-ufmj9q-shard-0&authSource=admin";
 if (!process.env.MONGODB_URI) {
   console.warn("[auth] MONGODB_URI is not set; falling back to local MongoDB.");
 }
-const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME ?? "booknook";
+const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME ?? "booknookdb";
 
 const BETTER_AUTH_SECRET = process.env.BETTER_AUTH_SECRET;
 if (!BETTER_AUTH_SECRET) {
