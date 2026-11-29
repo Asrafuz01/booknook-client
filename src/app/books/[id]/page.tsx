@@ -40,11 +40,13 @@ function errorMessage(err: unknown, fallback: string): string {
 function BookDetails() {
   const params = useParams();
   const router = useRouter();
-  const id = String(params?.id ?? "");
+  const rawId = params?.id;
+  const id = String(Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? ""));
   const { data: session } = authClient.useSession();
   const [book, setBook] = useState<Book | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [borrowOpen, setBorrowOpen] = useState(false);
   const [returnDate, setReturnDate] = useState(defaultReturnDate);
   const [borrowing, setBorrowing] = useState(false);
@@ -58,20 +60,33 @@ function BookDetails() {
   }, [book]);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      setLoading(false);
+      setNotFound(true);
+      return;
+    }
     let active = true;
     async function loadBook() {
       try {
+        setError(null);
         const response = await fetchWithAuth(`/books/${encodeURIComponent(id)}`);
         if (response.status === 404) {
           if (active) setNotFound(true);
           return;
         }
-        if (!response.ok) throw new Error("Could not load this book.");
+        if (!response.ok) {
+          throw new Error(
+            response.status === 401
+              ? "Please log in to view this book."
+              : "Could not load this book."
+          );
+        }
         const data = (await response.json()) as Book;
         if (active) setBook(data);
       } catch (err) {
-        toast.error(errorMessage(err, "Could not load this book."));
+        const message = errorMessage(err, "Could not load this book.");
+        if (active) setError(message);
+        toast.error(message);
       } finally {
         if (active) setLoading(false);
       }
@@ -129,7 +144,7 @@ function BookDetails() {
     );
   }
 
-  if (notFound || !book) {
+  if (notFound) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-20 text-center">
         <LibraryBig className="h-12 w-12 text-muted-foreground" />
@@ -140,6 +155,24 @@ function BookDetails() {
         <Link href="/books" className={buttonVariants()}>
           Back to All Books
         </Link>
+      </div>
+    );
+  }
+
+  if (error || !book) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-20 text-center">
+        <LibraryBig className="h-12 w-12 text-muted-foreground" />
+        <h1 className="text-2xl font-semibold">Could not load this book</h1>
+        <p className="text-muted-foreground">{error ?? "Something went wrong. Please try again."}</p>
+        <div className="flex gap-2">
+          <Button type="button" onClick={() => window.location.reload()}>
+            Try Again
+          </Button>
+          <Link href="/books" className={buttonVariants({ variant: "outline" })}>
+            Back to All Books
+          </Link>
+        </div>
       </div>
     );
   }
