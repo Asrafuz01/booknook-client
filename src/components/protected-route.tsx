@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
@@ -14,9 +15,21 @@ import { authClient } from "@/lib/auth-client";
  *   /login?callbackUrl=<currentPath>.
  */
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, error } = authClient.useSession();
   const router = useRouter();
   const pathname = usePathname();
+  const lastErrorRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!error) return;
+    const message =
+      error instanceof Error && error.message
+        ? error.message
+        : "Could not verify your session. Please try again.";
+    if (lastErrorRef.current === message) return;
+    lastErrorRef.current = message;
+    toast.error(message);
+  }, [error]);
 
   useEffect(() => {
     if (isPending) return; // never redirect while loading

@@ -31,7 +31,11 @@ export async function GET() {
       .sign(new TextEncoder().encode(secret));
 
     return NextResponse.json({ token });
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  } catch (err) {
+    console.error("[auth/token] Failed to create access token:", err);
+    return NextResponse.json(
+      { error: "Could not create an access token." },
+      { status: 500 }
+    );
   }
 }

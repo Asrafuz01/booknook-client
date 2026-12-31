@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components disallows explicit `runtime` segment config on route
+  // handlers; BetterAuth's MongoDB adapter needs `runtime = "nodejs"` on Vercel.
   turbopack: {
     rules: {
       "*.css": {

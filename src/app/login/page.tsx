@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -57,6 +57,12 @@ function LoginForm() {
       ? rawCallback
       : "/";
 
+  useEffect(() => {
+    if (searchParams.get("authError") === "google") {
+      toast.error("Google sign-in failed. Please try again.");
+    }
+  }, [searchParams]);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -95,10 +101,17 @@ function LoginForm() {
   async function handleGoogle() {
     setGoogleLoading(true);
     try {
-      await authClient.signIn.social({
+      const { error: socialError } = await authClient.signIn.social({
         provider: "google",
         callbackURL: callbackUrl,
+        errorCallbackURL: "/login?authError=google",
       });
+      if (socialError) {
+        const message = authErrorMessage(socialError, "Google sign-in failed.");
+        setError(message);
+        toast.error(message);
+        setGoogleLoading(false);
+      }
     } catch (err) {
       const message = authErrorMessage(err, "Google sign-in failed.");
       setError(message);

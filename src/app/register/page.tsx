@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -52,6 +52,13 @@ function GoogleIcon() {
 
 function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("authError") === "google") {
+      toast.error("Google sign-in failed. Please try again.");
+    }
+  }, [searchParams]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoURL, setPhotoURL] = useState("");
@@ -109,10 +116,17 @@ function RegisterForm() {
   async function handleGoogle() {
     setGoogleLoading(true);
     try {
-      await authClient.signIn.social({
+      const { error: socialError } = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/",
+        errorCallbackURL: "/register?authError=google",
       });
+      if (socialError) {
+        const message = authErrorMessage(socialError, "Google sign-in failed.");
+        setError(message);
+        toast.error(message);
+        setGoogleLoading(false);
+      }
     } catch (err) {
       const message = authErrorMessage(err, "Google sign-in failed.");
       setError(message);

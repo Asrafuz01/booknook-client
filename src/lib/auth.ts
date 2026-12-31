@@ -2,9 +2,9 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
 
-const MONGODB_URI = process.env.MONGODB_URI ?? "mongodb://booknookdb:booknook12345@ac-4k3atat-shard-00-00.rvqbejn.mongodb.net:27017,ac-4k3atat-shard-00-01.rvqbejn.mongodb.net:27017,ac-4k3atat-shard-00-02.rvqbejn.mongodb.net:27017/booknookdb?ssl=true&replicaSet=atlas-ufmj9q-shard-0&authSource=admin";
-if (!process.env.MONGODB_URI) {
-  console.warn("[auth] MONGODB_URI is not set; falling back to local MongoDB.");
+const MONGODB_URI = process.env.MONGODB_URI;
+if (!MONGODB_URI) {
+  console.warn("[auth] MONGODB_URI is not set; database operations will fail until configured.");
 }
 const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME ?? "booknookdb";
 
@@ -38,7 +38,8 @@ if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
 const globalForMongo = globalThis as typeof globalThis & {
   booknookMongoClient?: MongoClient;
 };
-const client = globalForMongo.booknookMongoClient ?? new MongoClient(MONGODB_URI);
+const client =
+  globalForMongo.booknookMongoClient ?? new MongoClient(MONGODB_URI as string);
 globalForMongo.booknookMongoClient = client;
 const db = client.db(MONGODB_DB_NAME);
 
@@ -51,13 +52,20 @@ const db = client.db(MONGODB_DB_NAME);
 export const auth = betterAuth({
   appName: "BookNook",
   secret: BETTER_AUTH_SECRET,
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === "production",
+  },
   baseURL: BETTER_AUTH_URL,
-  trustedOrigins: [
-    BETTER_AUTH_URL,
-    VERCEL_URL,
-    "https://booknook-client-roan-nine.vercel.app",
-    "http://localhost:3000",
-  ].filter((origin): origin is string => Boolean(origin)),
+  trustedOrigins: Array.from(
+    new Set(
+      [
+        BETTER_AUTH_URL,
+        VERCEL_URL,
+        "https://booknook-client-roan-nine.vercel.app",
+        "http://localhost:3000",
+      ].filter((origin): origin is string => Boolean(origin))
+    )
+  ),
   database: mongodbAdapter(db, { transaction: false }),
   emailAndPassword: {
     enabled: true,
